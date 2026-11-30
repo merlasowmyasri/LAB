@@ -1,0 +1,73 @@
+#INSTALL LIBRARIES
+!pip install -q langchain langchain-core
+!pip install -q langchain-google-genai
+
+#IMPORT LIBRARIES
+from langchain_core.tools import tool
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+import os
+import getpass
+
+#CREATE CALCULATOR TOOL
+@tool
+def calculator(expression: str) -> str:
+    """Calculate a mathematical expression."""
+    return str(eval(expression))
+
+print("Calculator tool created successfully!")
+
+##CONNECT THE LLM
+os.environ["GOOGLE_API_KEY"] = getpass.getpass(
+    "Enter API key: "
+)
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.8-flash",
+    temperature=0
+)
+
+tools = [calculator]
+llm_with_tools = llm.bind_tools(tools)
+
+print("Agent initialized successfully!")
+
+#CREATE THE AGENT
+def run_agent(query):
+
+    messages = [
+        SystemMessage(content=
+        "Use calculator for arithmetic questions."),
+        HumanMessage(content=query)
+    ]
+
+    response = llm_with_tools.invoke(messages)
+    messages.append(response)
+
+    while response.tool_calls:
+        for call in response.tool_calls:
+            result = calculator.invoke(call["args"])
+
+            messages.append(
+                ToolMessage(
+                    content=str(result),
+                    tool_call_id=call["id"]
+                )
+            )
+
+        response = llm_with_tools.invoke(messages)
+        messages.append(response)
+
+    return response.content
+
+
+#TEST THE AGENT
+queries = [
+    "What is 125 multiplied by 24?",
+    "Calculate (500 + 250) / 5.",
+    "What is 2 raised to power 10?"
+]
+
+for q in queries:
+    print("Question:", q)
+    print("Answer:", run_agent(q))
