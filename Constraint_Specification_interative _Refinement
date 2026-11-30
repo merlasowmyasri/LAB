@@ -1,7 +1,7 @@
-INSTALL LIBRARIES:
+#INSTALL LIBRARIES:
 !pip install -q transformers accelerate
 
-IMPORT AND LOAD THE MODE:
+#IMPORT AND LOAD THE MODE:
 from transformers import pipeline
 
 generator = pipeline(
@@ -12,7 +12,7 @@ generator = pipeline(
 
 print("Model loaded successfully!")
 
-DEFINE THE BASIC PROMPT:
+#DEFINE THE BASIC PROMPT:
 article = """
 Artificial Intelligence is a branch of computer
 science. It is used in learning, reasoning and
@@ -32,7 +32,7 @@ result = generator(basic_prompt,
 
 print(result[0]["generated_text"])
 
-GENERATE THE REFINED OUTPUT:
+#GENERATE THE REFINED OUTPUT:
 refined_prompt = f"""
 Summarize the following AI article
 in exactly 100 words.
